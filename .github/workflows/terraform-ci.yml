@@ -1,4 +1,6 @@
+
 name: Terraform AWS Infrastructure CI
+
 on:
   push:
     branches:
