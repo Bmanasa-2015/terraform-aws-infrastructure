@@ -1,0 +1,80 @@
+name: Terraform AWS Infrastructure CI
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'non-modular/**'
+      - 'modular/**'
+      - '.github/workflows/**'
+      - 'Jenkinsfile'
+
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'non-modular/**'
+      - 'modular/**'
+      - '.github/workflows/**'
+      - 'Jenkinsfile'
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  terraform-checks:
+    name: Terraform Checks - ${{ matrix.directory }}
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        directory:
+          - non-modular
+          - modular
+
+    defaults:
+      run:
+        working-directory: ${{ matrix.directory }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.12.2
+
+      - name: Terraform Format Check
+        run: terraform fmt -check -recursive
+
+      - name: Terraform Init
+        run: terraform init -backend=false -input=false
+
+      - name: Terraform Validate
+        run: terraform validate
+
+  terraform-security:
+    name: Terraform Security Scan
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Checkov
+        run: pip install checkov
+
+      - name: Scan non-modular Terraform
+        run: checkov -d non-modular --framework terraform --soft-fail
+
+      - name: Scan modular Terraform
+        run: checkov -d modular --framework terraform --soft-fail
