@@ -1,5 +1,4 @@
 
-
 pipeline {
     agent any
 
@@ -23,18 +22,17 @@ pipeline {
 
         stage('Tool Versions') {
             steps {
-                sh '''
+                bat '''
                     git --version
                     terraform version
-                    python3 --version
+                    py -3 --version
                 '''
             }
         }
 
         stage('Terraform Format') {
             steps {
-                sh '''
-                    set -eu
+                bat '''
                     terraform -chdir=non-modular fmt -check -recursive
                     terraform -chdir=modular fmt -check -recursive
                 '''
@@ -43,30 +41,28 @@ pipeline {
 
         stage('Terraform Init and Validate') {
             steps {
-                sh '''
-                    set -eu
+                bat '''
+                    terraform -chdir=non-modular init -backend=false -input=false
+                    terraform -chdir=non-modular validate
 
-                    for directory in non-modular modular; do
-                        echo "Validating ${directory}"
-
-                        terraform -chdir="${directory}" init \
-                            -backend=false \
-                            -input=false
-
-                        terraform -chdir="${directory}" validate
-                    done
+                    terraform -chdir=modular init -backend=false -input=false
+                    terraform -chdir=modular validate
                 '''
             }
         }
 
         stage('Terraform Security Scan') {
             steps {
-                sh '''
-                    set -eu
-                    python3 -m pip install --user checkov
+                bat '''
+                    if not exist ".venv-checkov\\Scripts\\python.exe" (
+                        py -3 -m venv .venv-checkov
+                    )
 
-                    checkov -d non-modular --framework terraform --soft-fail
-                    checkov -d modular --framework terraform --soft-fail
+                    .venv-checkov\\Scripts\\python.exe -m pip install --upgrade pip
+                    .venv-checkov\\Scripts\\python.exe -m pip install checkov
+
+                    .venv-checkov\\Scripts\\checkov.exe -d non-modular --framework terraform --soft-fail
+                    .venv-checkov\\Scripts\\checkov.exe -d modular --framework terraform --soft-fail
                 '''
             }
         }
