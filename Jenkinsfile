@@ -52,20 +52,19 @@ pipeline {
         }
 
         stage('Terraform Security Scan') {
-            steps {
-                bat '''
-                    if not exist ".venv-checkov\\Scripts\\python.exe" (
-                        py -3 -m venv .venv-checkov
-                    )
+          steps {
+              bat '''
+                 if not exist ".venv-checkov\\Scripts\\python.exe" (
+                 py -3 -m venv .venv-checkov)
 
-                    .venv-checkov\\Scripts\\python.exe -m pip install --upgrade pip
-                    .venv-checkov\\Scripts\\python.exe -m pip install checkov
+                .venv-checkov\\Scripts\\python.exe -m pip install --upgrade pip
+                .venv-checkov\\Scripts\\python.exe -m pip install checkov
 
-                    .venv-checkov\\Scripts\\checkov.exe -d non-modular --framework terraform --soft-fail
-                    .venv-checkov\\Scripts\\checkov.exe -d modular --framework terraform --soft-fail
-                '''
-            }
-        }
+                call .venv-checkov\\Scripts\\checkov.cmd -d non-modular --framework terraform --soft-fail
+                call .venv-checkov\\Scripts\\checkov.cmd -d modular --framework terraform --soft-fail
+               '''
+       }
+     }
     }
 
     post {
