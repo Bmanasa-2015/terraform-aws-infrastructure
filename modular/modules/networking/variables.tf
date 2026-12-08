@@ -1,11 +1,12 @@
+
 variable "vpc_id" {
   description = "ID of the VPC"
   type        = string
 }
 
-variable "subnet_id" {
-  description = "ID of the public subnet"
-  type        = string
+variable "subnet_ids" {
+  description = "IDs of the public subnets"
+  type        = set(string)
 }
 
 variable "internet_gateway_name" {
@@ -19,7 +20,7 @@ variable "route_table_name" {
 }
 
 variable "tags" {
-  description = "Common resource tags"
+  description = "Tags to apply to networking resources"
   type        = map(string)
   default     = {}
 }
