@@ -45,3 +45,6 @@ credentials
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local Checkov environment
+.venv-checkov/
